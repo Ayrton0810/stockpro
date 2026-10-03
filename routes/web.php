@@ -14,12 +14,15 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\SubscriptionController;
 // 1. RUTA PÚBLICA (Landing Page Comercial) - Fuera de auth para que cualquiera la vea
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 
 // 2. RUTAS PROTEGIDAS (Requieren inicio de sesión)
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    Route::get('/subscription/renew', [SubscriptionController::class, 'renew'])->name('subscription.renew');
+    Route::post('/subscription/report', [SubscriptionController::class, 'report'])->name('subscription.report');
 
     // Rutas del Perfil (requeridas por Breeze)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

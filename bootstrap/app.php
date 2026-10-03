@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Alias de Roles personalizado
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
+            'subscription' => \App\Http\Middleware\CheckSubscription::class,
         ]);
 
         // Redirección por defecto solo para rutas con middleware 'guest' (como /login)
