@@ -3,6 +3,7 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryMovementController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -14,13 +15,13 @@ use App\Http\Controllers\UserController;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+// 1. RUTA PÚBLICA (Landing Page Comercial) - Fuera de auth para que cualquiera la vea
+Route::get('/', [LandingController::class, 'index'])->name('landing');
 
+// 2. RUTAS PROTEGIDAS (Requieren inicio de sesión)
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // Rutas del Perfil (requeridas por Breeze - para todos los usuarios autenticados)
+    // Rutas del Perfil (requeridas por Breeze)
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -34,7 +35,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/pos', [PosController::class, 'store'])->name('pos.store');
     Route::get('/pos/receipt/{id}', [PosController::class, 'receipt'])->name('pos.receipt');
 
-    // Descarga del Manual de Usuario en PDF (Disponible para todos los usuarios autenticados)
+    // Descarga del Manual de Usuario en PDF
     Route::get('/manual-usuario-pdf', function () {
         $pdf = Pdf::loadView('reports.user-manual');
         return $pdf->download('Manual_de_Usuario_StockPro.pdf');
