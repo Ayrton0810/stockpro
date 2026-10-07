@@ -36,6 +36,10 @@
                             {{ __('Dashboard') }}
                         </x-nav-link>
 
+                        <x-nav-link :href="route('admin.payments.index')" :active="request()->routeIs('admin.payments.*')">
+                         {{ __('Verificar Pagos') }}
+                        </x-nav-link>
+
                         <!-- Menú Desplegable: Catálogo -->
                         <x-dropdown align="left" width="48">
                             <x-slot name="trigger">
@@ -93,9 +97,46 @@
             </div>
 
             <!-- Menú del Usuario -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
+            <div class="hidden sm:flex sm:items-center sm:ms-6 gap-2">
+
+                <!-- Insignia del Contador de Suscripción para Admin -->
+                @auth
+    @if(auth()->user()->role === 'admin')
+        @php
+            $user = auth()->user();
+            $daysLeft = 0;
+            $badgeColor = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+            if ($user->subscription_status === 'trial' && $user->trial_ends_at) {
+                $endDate = \Carbon\Carbon::parse($user->trial_ends_at)->endOfDay();
+                $daysLeft = max(0, (int) now()->diffInDays($endDate, false));
+                $badgeColor = $daysLeft <= 3 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200';
+            } elseif ($user->subscription_status === 'active' && $user->subscription_ends_at) {
+                $endDate = \Carbon\Carbon::parse($user->subscription_ends_at)->endOfDay();
+                $daysLeft = max(0, (int) now()->diffInDays($endDate, false));
+                $badgeColor = $daysLeft <= 5 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+            } elseif ($user->subscription_status === 'expired') {
+                $badgeColor = 'bg-rose-50 text-rose-700 border-rose-200';
+            }
+        @endphp
+
+        <a href="{{ route('subscription.renew') }}" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-xl border {{ $badgeColor }} transition hover:opacity-80 shadow-sm">
+            <span class="w-2 h-2 rounded-full {{ $daysLeft <= 3 || $user->subscription_status === 'expired' ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500' }}"></span>
+            <span>
+                @if($user->subscription_status === 'trial')
+                    Prueba: {{ $daysLeft }} {{ $daysLeft == 1 ? 'día' : 'días' }}
+                @elseif($user->subscription_status === 'active')
+                    Suscripción: {{ $daysLeft }} {{ $daysLeft == 1 ? 'día' : 'días' }}
+                @else
+                    Cuenta Expirada
+                @endif
+            </span>
+        </a>
+    @endif
+@endauth
+
                 <!-- Directo al POS para rápido acceso -->
-                <a href="{{ route('pos.index') }}" class="mr-3 inline-flex items-center px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition duration-150">
+                <a href="{{ route('pos.index') }}" class="inline-flex items-center px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition duration-150">
                     <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
                     Abrir POS
                 </a>
@@ -118,6 +159,11 @@
                     <x-slot name="content">
                         <x-dropdown-link :href="route('profile.edit')">
                             👤 Mi Perfil
+                        </x-dropdown-link>
+
+                        <!-- Suscripción -->
+                        <x-dropdown-link :href="route('subscription.renew')">
+                            💳 Suscripción y Estado
                         </x-dropdown-link>
 
                         <!-- Manual de Usuario -->

@@ -1,168 +1,211 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StockPro | Sistema POS y Control de Inventarios SaaS</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-slate-900 text-white font-sans antialiased selection:bg-indigo-500 selection:text-white">
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white min-h-screen">
 
-    <!-- Header / Navbar -->
-    <header class="max-w-7xl mx-auto px-6 py-6 flex justify-between items-center sticky top-0 bg-slate-900/80 backdrop-blur-md z-50 border-b border-slate-800/60">
-        <div class="text-2xl font-bold tracking-wider text-indigo-400">
-            Stock<span class="text-white">Pro</span>
-        </div>
-        <nav class="hidden md:flex space-x-8 text-sm font-medium text-slate-300">
-            <a href="#caracteristicas" class="hover:text-white transition">Características</a>
-            <a href="#precios" class="hover:text-white transition">Planes</a>
-            <a href="#faq" class="hover:text-white transition">Preguntas Frecuentes</a>
-        </nav>
-        <div class="flex items-center space-x-4">
-            <a href="{{ route('login') }}" class="text-sm font-semibold hover:text-indigo-400 transition">Iniciar Sesión</a>
-            <a href="#precios" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-4 py-2 rounded-lg transition shadow-lg shadow-indigo-500/30">Probar Gratis</a>
+    <!-- HEADER / NAVBAR (Ancho completo 100% sin bordes laterales) -->
+    <header class="w-full bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800/80 shadow-md">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-black text-xl shadow-md shadow-indigo-600/30">S</div>
+                <span class="text-xl font-extrabold tracking-tight text-white">Stock<span class="text-indigo-400">Pro</span></span>
+            </div>
+
+            <nav class="hidden md:flex space-x-8 text-sm font-semibold text-slate-300">
+                <a href="#caracteristicas" class="hover:text-white transition">Características</a>
+                <a href="#precios" class="hover:text-white transition">Planes y Precios</a>
+                <a href="#faq" class="hover:text-white transition">Preguntas Frecuentes</a>
+            </nav>
+
+            <div class="flex items-center space-x-4">
+                @auth
+                    <a href="{{ route('dashboard') }}" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition shadow-lg shadow-indigo-600/30">
+                        Ir a mi Dashboard &rarr;
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-300 hover:text-white transition">Iniciar Sesión</a>
+                    <a href="{{ route('register') }}" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition shadow-lg shadow-indigo-600/30">
+                        Probar Gratis
+                    </a>
+                @endauth
+            </div>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="max-w-7xl mx-auto px-6 py-20 text-center">
-        <span class="bg-indigo-500/10 text-indigo-400 text-xs font-semibold px-3 py-1.5 rounded-full border border-indigo-500/20 uppercase tracking-widest">
-            SaaS POS & Inventario para Comercios
-        </span>
-        <h1 class="text-4xl md:text-6xl font-extrabold mt-6 leading-tight max-w-4xl mx-auto">
-            Toma el control absoluto de tu inventario y <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">agiliza tus ventas</span>
-        </h1>
-        <p class="text-slate-400 text-lg mt-6 max-w-2xl mx-auto">
-            La plataforma integral para pequeñas y medianas empresas. Controla stock en tiempo real, gestiona cajas, ventas, reportes y facturación sin complicaciones.
-        </p>
-        <div class="mt-8 flex flex-col sm:flex-row justify-center gap-4">
-            <a href="#precios" class="bg-indigo-600 hover:bg-indigo-500 text-white text-base font-bold px-8 py-4 rounded-xl transition shadow-xl shadow-indigo-600/30">
-                Comenzar Prueba Gratis de 14 Días
-            </a>
-            <a href="https://wa.me/?text=Hola,%20deseo%20mas%20informacion%20de%20StockPro" target="_blank" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-base font-bold px-8 py-4 rounded-xl transition flex items-center justify-center gap-2">
-                <span>Hablar por WhatsApp</span>
-            </a>
+    <!-- HERO SECTION -->
+    <section class="relative bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 text-white py-20 md:py-28 border-b border-slate-800/60 overflow-hidden">
+        <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-indigo-600/20 blur-[120px] rounded-full pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10 text-center">
+            <span class="bg-indigo-500/10 text-indigo-400 text-xs font-bold px-4 py-2 rounded-full border border-indigo-500/30 uppercase tracking-widest inline-block shadow-inner">
+                🚀 Sistema POS & Control de Inventarios Multi-Tenant
+            </span>
+
+            <h1 class="text-4xl sm:text-6xl font-black mt-8 leading-tight tracking-tight max-w-5xl mx-auto uppercase">
+                Toma el control absoluto de tu inventario y <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-blue-400 to-cyan-300">agiliza tus ventas</span>
+            </h1>
+
+            <p class="text-slate-400 text-lg md:text-xl mt-6 max-w-2xl mx-auto leading-relaxed">
+                La solución definitiva para comercios en crecimiento. Controla existencias en tiempo real, gestiona múltiples cajas y analiza la rentabilidad de tu negocio.
+            </p>
+
+            <div class="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4">
+                <a href="{{ route('register') }}" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white text-base font-extrabold px-8 py-4 rounded-xl transition shadow-xl shadow-indigo-600/40 transform hover:-translate-y-0.5">
+                    Comenzar Prueba Gratis (14 Días)
+                </a>
+                <a href="#caracteristicas" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-base font-bold px-8 py-4 rounded-xl transition">
+                    Explorar Funciones
+                </a>
+            </div>
+
+            <!-- Insignias de Confianza -->
+            <div class="mt-16 pt-10 border-t border-slate-800/80 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto text-slate-400 text-xs uppercase tracking-wider font-semibold">
+                <div class="flex items-center justify-center space-x-2">
+                    <span class="text-indigo-400 text-lg">⚡</span>
+                    <span>Caja POS Ultrarrápida</span>
+                </div>
+                <div class="flex items-center justify-center space-x-2">
+                    <span class="text-indigo-400 text-lg">🔒</span>
+                    <span>Seguridad Multi-Tenant</span>
+                </div>
+                <div class="flex items-center justify-center space-x-2">
+                    <span class="text-indigo-400 text-lg">📊</span>
+                    <span>Reportes PDF / Excel</span>
+                </div>
+                <div class="flex items-center justify-center space-x-2">
+                    <span class="text-indigo-400 text-lg">☁️</span>
+                    <span>Acceso en la Nube 24/7</span>
+                </div>
+            </div>
         </div>
     </section>
 
-    <!-- Seccion de Características -->
-    <section id="caracteristicas" class="max-w-7xl mx-auto px-6 py-16 border-t border-slate-800/80">
+    <!-- SECCIÓN DE CARACTERÍSTICAS -->
+    <section id="caracteristicas" class="max-w-7xl mx-auto px-6 py-20">
         <div class="text-center mb-16">
-            <h2 class="text-3xl font-extrabold text-white">Diseñado para la velocidad y precisión de tu negocio</h2>
-            <p class="text-slate-400 mt-3">Herramientas pensadas para simplificar la administración diaria.</p>
+            <h2 class="text-3xl font-extrabold text-white tracking-tight">Diseñado para la velocidad operativa de tu negocio</h2>
+            <p class="text-slate-400 mt-2">Módulos potentes integrados en una interfaz intuitiva.</p>
         </div>
+
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div class="bg-slate-800/40 p-6 rounded-2xl border border-slate-800">
-                <div class="w-12 h-12 bg-indigo-600/20 rounded-xl flex items-center justify-center text-indigo-400 text-2xl font-bold mb-4">⚡</div>
+            <div class="bg-slate-900/80 p-8 rounded-2xl border border-slate-800 shadow-lg hover:border-indigo-500/50 transition">
+                <div class="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-400 text-2xl font-bold mb-5 border border-indigo-500/20">⚡</div>
                 <h3 class="text-xl font-bold text-white">Caja POS Ultrarrápida</h3>
-                <p class="text-slate-400 text-sm mt-2">Punto de venta optimizado para procesar compras por código de barras o búsqueda rápida en segundos.</p>
+                <p class="text-slate-400 text-sm mt-2 leading-relaxed">Punto de venta optimizado para lectura de código de barras, cobro rápido e impresión de tickets.</p>
             </div>
-            <div class="bg-slate-800/40 p-6 rounded-2xl border border-slate-800">
-                <div class="w-12 h-12 bg-cyan-600/20 rounded-xl flex items-center justify-center text-cyan-400 text-2xl font-bold mb-4">📦</div>
+
+            <div class="bg-slate-900/80 p-8 rounded-2xl border border-slate-800 shadow-lg hover:border-emerald-500/50 transition">
+                <div class="w-12 h-12 bg-emerald-500/10 rounded-xl flex items-center justify-center text-emerald-400 text-2xl font-bold mb-5 border border-emerald-500/20">📦</div>
                 <h3 class="text-xl font-bold text-white">Inventario en Tiempo Real</h3>
-                <p class="text-slate-400 text-sm mt-2">Alertas automáticas de stock mínimo, control de entradas/salidas y valoración exacta de tu mercancía.</p>
+                <p class="text-slate-400 text-sm mt-2 leading-relaxed">Control de entradas y salidas, alertas de stock mínimo y valoración exacta de costos vs venta.</p>
             </div>
-            <div class="bg-slate-800/40 p-6 rounded-2xl border border-slate-800">
-                <div class="w-12 h-12 bg-emerald-600/20 rounded-xl flex items-center justify-center text-emerald-400 text-2xl font-bold mb-4">📊</div>
-                <h3 class="text-xl font-bold text-white">Reportes y Métricas</h3>
-                <p class="text-slate-400 text-sm mt-2">Exportación a PDF y Excel de reportes diarios, ganancias netas y métricas de productos más vendidos.</p>
+
+            <div class="bg-slate-900/80 p-8 rounded-2xl border border-slate-800 shadow-lg hover:border-blue-500/50 transition">
+                <div class="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center text-blue-400 text-2xl font-bold mb-5 border border-blue-500/20">📊</div>
+                <h3 class="text-xl font-bold text-white">Métricas & Analítica</h3>
+                <p class="text-slate-400 text-sm mt-2 leading-relaxed">Dashboard con indicadores clave (KPIs), tendencias de ventas en gráficos y exportación de reportes.</p>
             </div>
         </div>
     </section>
 
-    <!-- Sección de Planes y Precios -->
+    <!-- SECCIÓN DE PLANES Y PRECIOS -->
     <section id="precios" class="max-w-7xl mx-auto px-6 py-20 border-t border-slate-800/80">
         <div class="text-center mb-16">
-            <h2 class="text-3xl font-extrabold text-white">Planes transparentes para cada etapa</h2>
-            <p class="text-slate-400 mt-4">Sin contratos forzosos. Cancela o cambia de plan en cualquier momento.</p>
+            <h2 class="text-3xl font-extrabold text-white tracking-tight">Planes claros sin costos ocultos</h2>
+            <p class="text-slate-400 mt-2">Inicia con 14 días de prueba totalmente gratis. Sin contratos forzosos.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
             <!-- Plan Emprendedor -->
-            <div class="bg-slate-800/50 border border-slate-700/60 rounded-2xl p-8 flex flex-col justify-between hover:border-indigo-500/50 transition">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-8 flex flex-col justify-between hover:border-slate-700 transition shadow-lg">
                 <div>
                     <h3 class="text-xl font-bold text-white">Emprendedor</h3>
-                    <p class="text-slate-400 text-sm mt-2">Ideal para pequeños negocios o bodegones iniciando.</p>
+                    <p class="text-slate-400 text-sm mt-1">Ideal para bodegones o comercios pequeños.</p>
                     <div class="mt-6 flex items-baseline">
-                        <span class="text-4xl font-extrabold text-white">$15</span>
-                        <span class="text-slate-400 text-sm ml-2">/ mes</span>
+                        <span class="text-4xl font-black text-white">$15</span>
+                        <span class="text-slate-400 text-sm font-semibold ml-2">/ mes</span>
                     </div>
-                    <ul class="mt-8 space-y-4 text-sm text-slate-300">
-                        <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> 1 Caja POS Activa</li>
-                        <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Catálogo ilimitado</li>
-                        <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Control de inventario</li>
-                        <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Reportes diarios</li>
+                    <ul class="mt-8 space-y-3.5 text-sm text-slate-300">
+                        <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> 1 Caja POS Activa</li>
+                        <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Catálogo ilimitado</li>
+                        <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Control de inventario</li>
+                        <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Reportes diarios</li>
                     </ul>
                 </div>
-                <a href="https://wa.me/?text=Hola,%20deseo%20adquirir%20el%20Plan%20Emprendedor" target="_blank" class="mt-8 w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-xl text-center transition">
-                    Seleccionar Plan
+                <a href="{{ route('register') }}" class="mt-8 w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-xl text-center transition border border-slate-700">
+                    Crear Cuenta
                 </a>
             </div>
 
-            <!-- Plan Negocio -->
-            <div class="bg-gradient-to-b from-indigo-900/40 to-slate-800/80 border-2 border-indigo-500 rounded-2xl p-8 flex flex-col justify-between relative shadow-2xl shadow-indigo-500/10">
-                <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-500 text-white text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
+            <!-- Plan Negocio Pro (Destacado) -->
+            <div class="bg-gradient-to-b from-slate-900 to-indigo-950/40 border-2 border-indigo-500 rounded-2xl p-8 flex flex-col justify-between relative shadow-2xl shadow-indigo-500/10">
+                <span class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-xs font-black px-4 py-1 rounded-full uppercase tracking-wider shadow-md">
                     Más Popular
                 </span>
                 <div>
                     <h3 class="text-xl font-bold text-white">Negocio Pro</h3>
-                    <p class="text-slate-400 text-sm mt-2">Para comercios con alto flujo de ventas y personal.</p>
+                    <p class="text-slate-400 text-sm mt-1">Para negocios con alto flujo de ventas.</p>
                     <div class="mt-6 flex items-baseline">
-                        <span class="text-4xl font-extrabold text-white">$30</span>
-                        <span class="text-slate-400 text-sm ml-2">/ mes</span>
+                        <span class="text-4xl font-black text-white">$30</span>
+                        <span class="text-slate-400 text-sm font-semibold ml-2">/ mes</span>
                     </div>
-                    <ul class="mt-8 space-y-4 text-sm text-slate-300">
-                        <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Multi-Caja (Hasta 3 cajas)</li>
-                        <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Roles de cajeros y admin</li>
-                        <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Alertas de stock crítico</li>
-                        <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Soporte prioritario</li>
+                    <ul class="mt-8 space-y-3.5 text-sm text-slate-300">
+                        <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Multi-Caja (Hasta 3 cajas)</li>
+                        <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Permisos de Cajeros y Admin</li>
+                        <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Alertas de stock crítico</li>
+                        <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Soporte prioritario</li>
                     </ul>
                 </div>
-                <a href="https://wa.me/?text=Hola,%20deseo%20adquirir%20el%20Plan%20Negocio%20Pro" target="_blank" class="mt-8 w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl text-center transition shadow-lg shadow-indigo-600/30">
+                <a href="{{ route('register') }}" class="mt-8 w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 rounded-xl text-center transition shadow-lg shadow-indigo-600/30">
                     Probar Gratis 14 Días
                 </a>
             </div>
 
-            <!-- Plan Vitalicia -->
-            <div class="bg-slate-800/50 border border-slate-700/60 rounded-2xl p-8 flex flex-col justify-between hover:border-indigo-500/50 transition">
+            <!-- Plan Licencia Vitalicia -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-8 flex flex-col justify-between hover:border-slate-700 transition shadow-lg">
                 <div>
                     <h3 class="text-xl font-bold text-white">Licencia Vitalicia</h3>
-                    <p class="text-slate-400 text-sm mt-2">Pago único. Instalación y propiedad permanente.</p>
+                    <p class="text-slate-400 text-sm mt-1">Pago único. Propiedad y despliegue permanente.</p>
                     <div class="mt-6 flex items-baseline">
-                        <span class="text-4xl font-extrabold text-white">$350</span>
-                        <span class="text-slate-400 text-sm ml-2">/ pago único</span>
+                        <span class="text-4xl font-black text-white">$350</span>
+                        <span class="text-slate-400 text-sm font-semibold ml-2">/ pago único</span>
                     </div>
-                    <ul class="mt-8 space-y-4 text-sm text-slate-300">
-                        <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Sin mensualidades</li>
-                        <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Instalación en servidor/local</li>
-                        <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Base de datos propia</li>
-                        <li class="flex items-center gap-3"><span class="text-indigo-400">✓</span> Actualizaciones por 1 año</li>
+                    <ul class="mt-8 space-y-3.5 text-sm text-slate-300">
+                        <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Sin mensualidades</li>
+                        <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Instalación local o en servidor</li>
+                        <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Base de datos independiente</li>
+                        <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Actualizaciones por 1 año</li>
                     </ul>
                 </div>
-                <a href="https://wa.me/?text=Hola,%20deseo%20informacion%20sobre%20la%20Licencia%20Vitalicia" target="_blank" class="mt-8 w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-xl text-center transition">
-                    Consultar Licencia
+                <a href="{{ route('register') }}" class="mt-8 w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-xl text-center transition border border-slate-700">
+                    Solicitar Licencia
                 </a>
             </div>
         </div>
     </section>
 
-    <!-- FAQ -->
+    <!-- PREGUNTAS FRECUENTES -->
     <section id="faq" class="max-w-4xl mx-auto px-6 py-20 border-t border-slate-800/80">
-        <h2 class="text-3xl font-extrabold text-white text-center mb-12">Preguntas Frecuentes</h2>
-        <div class="space-y-6">
-            <div class="bg-slate-800/30 p-6 rounded-xl border border-slate-800">
-                <h4 class="text-lg font-bold text-white">¿Qué métodos de pago aceptan?</h4>
-                <p class="text-slate-400 text-sm mt-2">Aceptamos Pago Móvil, transferencias bancarias nacionales, Zelle y divisas en efectivo según la conveniencia de tu comercio.</p>
+        <h2 class="text-3xl font-extrabold text-white text-center mb-12 tracking-tight">Preguntas Frecuentes</h2>
+        <div class="space-y-4">
+            <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800 shadow-md">
+                <h4 class="text-base font-bold text-white">¿Qué métodos de pago se aceptan para suscribirme?</h4>
+                <p class="text-slate-400 text-sm mt-2">Aceptamos Pago Móvil, transferencias bancarias locales, Zelle y divisas en efectivo a través de nuestro módulo de verificación de pagos.</p>
             </div>
-            <div class="bg-slate-800/30 p-6 rounded-xl border border-slate-800">
-                <h4 class="text-lg font-bold text-white">¿Puedo probar el sistema antes de pagar?</h4>
-                <p class="text-slate-400 text-sm mt-2">¡Sí! Ofrecemos 14 días de prueba gratuita con acceso completo a todas las funciones para que evalúes la plataforma sin compromiso.</p>
+            <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800 shadow-md">
+                <h4 class="text-base font-bold text-white">¿Puedo evaluar el sistema antes de realizar el pago?</h4>
+                <p class="text-slate-400 text-sm mt-2">¡Correcto! Tienes 14 días de prueba gratuita sin restricciones para que configures tu tienda y pruebes el punto de venta (POS).</p>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="border-t border-slate-800 text-center py-8 text-slate-500 text-sm">
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800 text-center py-8 text-slate-500 text-sm bg-slate-950">
         <p>© 2026 StockPro. Todos los derechos reservados.</p>
     </footer>
 

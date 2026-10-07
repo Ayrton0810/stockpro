@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -22,7 +21,11 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'rol',
+        'role',
+        'subscription_status',
+        'trial_ends_at',
+        'subscription_ends_at',
+        'onboarding_completed',
     ];
 
     /**
@@ -43,8 +46,11 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'email_verified_at'    => 'datetime',
+            'trial_ends_at'        => 'datetime',
+            'subscription_ends_at' => 'datetime',
+            'password'             => 'hashed',
+            'onboarding_completed' => 'boolean',
         ];
     }
 }

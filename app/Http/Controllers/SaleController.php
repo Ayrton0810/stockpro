@@ -30,6 +30,11 @@ class SaleController extends Controller
             $query->where('user_id', $request->user_id);
         }
 
+        // Filtro por fecha específica (Enlace desde "Ventas de Hoy" en Dashboard)
+        if ($request->filled('date')) {
+            $query->whereDate('created_at', $request->date);
+        }
+
         // Filtro por rango de fechas
         if ($request->filled('date_from')) {
             $query->whereDate('created_at', '>=', $request->date_from);
