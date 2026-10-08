@@ -1,14 +1,20 @@
 <x-app-layout>
     @php
-        $currentUser = auth()->user();
-        $plan = strtolower($currentUser->subscription_plan ?? 'emprendedor');
+        $currentUser = auth()->user()->fresh();
+        $adminUser = ($currentUser->role === 'admin') 
+            ? $currentUser 
+            : \App\Models\User::where('role', 'admin')->first() ?? $currentUser;
+
+        $plan = strtolower(trim($adminUser->subscription_plan ?? 'emprendedor'));
         $cashiersCount = \App\Models\User::where('role', 'cashier')->count();
+
         $maxCashiers = match ($plan) {
             'emprendedor' => 1,
             'pro', 'negocio pro' => 3,
             'vitalicia', 'lifetime' => 999,
             default => 1,
         };
+
         $hasReachedLimit = $cashiersCount >= $maxCashiers;
     @endphp
 

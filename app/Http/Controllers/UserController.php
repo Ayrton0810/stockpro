@@ -30,16 +30,23 @@ class UserController extends Controller
         ]);
 
         // --- VALIDACIÓN DE LÍMITES POR PLAN DE SUSCRIPCIÓN ---
-        $currentUser = auth()->user();
-        $plan = strtolower($currentUser->subscription_plan ?? 'emprendedor'); // Plan por defecto si es nulo
+        // Forzamos la recarga fresca del usuario desde BD para evitar valores viejos en la sesión
+        $currentUser = auth()->user()->fresh();
 
-        // Contamos los cajeros / usuarios adicionales registrados (excluyendo la cuenta principal)
+        // Buscamos el plan del Administrador principal
+        $adminUser = ($currentUser->role === 'admin') 
+            ? $currentUser 
+            : User::where('role', 'admin')->first() ?? $currentUser;
+
+        $plan = strtolower(trim($adminUser->subscription_plan ?? 'emprendedor'));
+
+        // Contamos los cajeros registrados
         $cashiersCount = User::where('role', 'cashier')->count();
 
         $maxCashiers = match ($plan) {
             'emprendedor' => 1,
             'pro', 'negocio pro' => 3,
-            'vitalicia', 'lifetime' => 999, // Sin límite práctico
+            'vitalicia', 'lifetime' => 999,
             default => 1,
         };
 
