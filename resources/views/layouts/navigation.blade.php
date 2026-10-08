@@ -87,7 +87,7 @@
 
                     </div>
                 @else
-                    <!-- Enlace exclusivo POS para Cajeros -->
+                    <!-- Enlace exclusivo POS para Cajeros/Clientes -->
                     <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                         <x-nav-link :href="route('pos.index')" :active="request()->routeIs('pos.*')">
                             {{ __('Punto de Venta (POS)') }}
@@ -99,41 +99,41 @@
             <!-- Menú del Usuario -->
             <div class="hidden sm:flex sm:items-center sm:ms-6 gap-2">
 
-                <!-- Insignia del Contador de Suscripción para Admin -->
+                <!-- Insignia del Contador de Suscripción para Admin y Client -->
                 @auth
-    @if(auth()->user()->role === 'admin')
-        @php
-            $user = auth()->user();
-            $daysLeft = 0;
-            $badgeColor = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    @if(in_array(auth()->user()->role, ['admin', 'client']))
+                        @php
+                            $user = auth()->user();
+                            $daysLeft = 0;
+                            $badgeColor = 'bg-emerald-50 text-emerald-700 border-emerald-200';
 
-            if ($user->subscription_status === 'trial' && $user->trial_ends_at) {
-                $endDate = \Carbon\Carbon::parse($user->trial_ends_at)->endOfDay();
-                $daysLeft = max(0, (int) now()->diffInDays($endDate, false));
-                $badgeColor = $daysLeft <= 3 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200';
-            } elseif ($user->subscription_status === 'active' && $user->subscription_ends_at) {
-                $endDate = \Carbon\Carbon::parse($user->subscription_ends_at)->endOfDay();
-                $daysLeft = max(0, (int) now()->diffInDays($endDate, false));
-                $badgeColor = $daysLeft <= 5 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
-            } elseif ($user->subscription_status === 'expired') {
-                $badgeColor = 'bg-rose-50 text-rose-700 border-rose-200';
-            }
-        @endphp
+                            if ($user->subscription_status === 'trial' && $user->trial_ends_at) {
+                                $endDate = \Carbon\Carbon::parse($user->trial_ends_at)->endOfDay();
+                                $daysLeft = max(0, (int) now()->diffInDays($endDate, false));
+                                $badgeColor = $daysLeft <= 3 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                            } elseif ($user->subscription_status === 'active' && $user->subscription_ends_at) {
+                                $endDate = \Carbon\Carbon::parse($user->subscription_ends_at)->endOfDay();
+                                $daysLeft = max(0, (int) now()->diffInDays($endDate, false));
+                                $badgeColor = $daysLeft <= 5 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                            } elseif ($user->subscription_status === 'expired') {
+                                $badgeColor = 'bg-rose-50 text-rose-700 border-rose-200';
+                            }
+                        @endphp
 
-        <a href="{{ route('subscription.renew') }}" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-xl border {{ $badgeColor }} transition hover:opacity-80 shadow-sm">
-            <span class="w-2 h-2 rounded-full {{ $daysLeft <= 3 || $user->subscription_status === 'expired' ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500' }}"></span>
-            <span>
-                @if($user->subscription_status === 'trial')
-                    Prueba: {{ $daysLeft }} {{ $daysLeft == 1 ? 'día' : 'días' }}
-                @elseif($user->subscription_status === 'active')
-                    Suscripción: {{ $daysLeft }} {{ $daysLeft == 1 ? 'día' : 'días' }}
-                @else
-                    Cuenta Expirada
-                @endif
-            </span>
-        </a>
-    @endif
-@endauth
+                        <a href="{{ route('subscription.renew') }}" class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-bold rounded-xl border {{ $badgeColor }} transition hover:opacity-80 shadow-sm">
+                            <span class="w-2 h-2 rounded-full {{ $daysLeft <= 3 || $user->subscription_status === 'expired' ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500' }}"></span>
+                            <span>
+                                @if($user->subscription_status === 'trial')
+                                    Prueba: {{ $daysLeft }} {{ $daysLeft == 1 ? 'día' : 'días' }}
+                                @elseif($user->subscription_status === 'active')
+                                    Suscripción: {{ $daysLeft }} {{ $daysLeft == 1 ? 'día' : 'días' }}
+                                @else
+                                    Cuenta Expirada
+                                @endif
+                            </span>
+                        </a>
+                    @endif
+                @endauth
 
                 <!-- Directo al POS para rápido acceso -->
                 <a href="{{ route('pos.index') }}" class="inline-flex items-center px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition duration-150">
