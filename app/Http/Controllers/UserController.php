@@ -29,6 +29,25 @@ class UserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
+        // --- VALIDACIÓN DE LÍMITES POR PLAN DE SUSCRIPCIÓN ---
+        $currentUser = auth()->user();
+        $plan = strtolower($currentUser->subscription_plan ?? 'emprendedor'); // Plan por defecto si es nulo
+
+        // Contamos los cajeros / usuarios adicionales registrados (excluyendo la cuenta principal)
+        $cashiersCount = User::where('role', 'cashier')->count();
+
+        $maxCashiers = match ($plan) {
+            'emprendedor' => 1,
+            'pro', 'negocio pro' => 3,
+            'vitalicia', 'lifetime' => 999, // Sin límite práctico
+            default => 1,
+        };
+
+        if ($request->role === 'cashier' && $cashiersCount >= $maxCashiers) {
+            return back()->with('error', "Tu plan actual ({$plan}) permite un máximo de {$maxCashiers} caja(s)/cajero(s). Actualiza tu suscripción para agregar más usuarios.");
+        }
+        // ------------------------------------------------------
+
         User::create([
             'name'     => $request->name,
             'email'    => $request->email,
