@@ -1,21 +1,12 @@
 <x-app-layout>
     @php
         $currentUser = auth()->user()->fresh();
-        $adminUser = ($currentUser->role === 'admin') 
-            ? $currentUser 
-            : \App\Models\User::where('role', 'admin')->first() ?? $currentUser;
+        $account = $currentUser->billingOwner();
 
-        $plan = strtolower(trim($adminUser->subscription_plan ?? 'emprendedor'));
-        $cashiersCount = \App\Models\User::where('role', 'cashier')->count();
-
-        $maxCashiers = match ($plan) {
-            'emprendedor' => 1,
-            'pro', 'negocio pro' => 3,
-            'vitalicia', 'lifetime' => 999,
-            default => 1,
-        };
-
-        $hasReachedLimit = $cashiersCount >= $maxCashiers;
+        $cashiersCount = \App\Models\User::cashiers()->count();
+        $maxCashiers = $account->maxCashiers();          // null = ilimitado
+        $maxCashiersLabel = $maxCashiers ?? '∞';
+        $hasReachedLimit = $account->hasReachedCashierLimit();
     @endphp
 
     <x-slot name="header">
@@ -26,7 +17,7 @@
 
             @if($hasReachedLimit)
                 <a href="{{ route('subscription.renew') }}" class="px-3 py-2 bg-amber-500 text-white text-xs font-bold rounded-xl hover:bg-amber-600 transition shadow-sm flex items-center gap-1.5">
-                    <span>⚡ Límite alcanzado ({{ $cashiersCount }}/{{ $maxCashiers }} Cajas)</span>
+                    <span>⚡ Límite alcanzado ({{ $cashiersCount }}/{{ $maxCashiersLabel }} Cajas)</span>
                     <span class="underline ml-1">Mejorar Plan</span>
                 </a>
             @else
@@ -75,7 +66,9 @@
                                 <td class="px-4 py-3 font-medium text-gray-800">{{ $user->name }}</td>
                                 <td class="px-4 py-3 text-gray-600">{{ $user->email }}</td>
                                 <td class="px-4 py-3 text-center">
-                                    @if($user->role === 'admin')
+                                    @if($user->isSuperadmin())
+                                        <span class="px-2 py-1 text-xs font-bold bg-rose-100 text-rose-800 rounded-full">Superadmin</span>
+                                    @elseif($user->isOwner())
                                         <span class="px-2 py-1 text-xs font-bold bg-purple-100 text-purple-800 rounded-full">Administrador</span>
                                     @else
                                         <span class="px-2 py-1 text-xs font-bold bg-blue-100 text-blue-800 rounded-full">Cajero</span>

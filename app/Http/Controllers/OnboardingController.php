@@ -30,6 +30,11 @@ class OnboardingController extends Controller
 
         $user = auth()->user();
 
+        // Evita duplicar el producto inicial si el formulario se reenvía.
+        if ($user->onboarding_completed) {
+            return redirect()->route('dashboard');
+        }
+
         // 1. Guardar o actualizar el nombre de la empresa/tienda
         if ($request->filled('business_name')) {
             Setting::updateOrCreate(
@@ -63,9 +68,7 @@ class OnboardingController extends Controller
         ]);
 
         // 4. Marcar onboarding como completado
-        $user->update([
-            'onboarding_completed' => true,
-        ]);
+        $user->forceFill(['onboarding_completed' => true])->save();
 
         return redirect()->route('dashboard')->with('success', '¡Bienvenido a StockPro! La tienda y tu primer producto se han registrado correctamente.');
     }

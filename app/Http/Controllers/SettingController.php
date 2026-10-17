@@ -15,7 +15,7 @@ class SettingController extends Controller
 
     public function update(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'company_name' => 'required|string|max:255',
             'tax_id' => 'nullable|string|max:50',
             'phone' => 'nullable|string|max:50',
@@ -27,7 +27,7 @@ class SettingController extends Controller
         ]);
 
         $setting = Setting::firstOrCreate(['id' => 1]);
-        $setting->update($request->all());
+        $setting->update($validated);
 
         return redirect()->route('settings.index')->with('success', 'Configuración actualizada correctamente.');
     }

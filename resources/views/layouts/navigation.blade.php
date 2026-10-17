@@ -5,7 +5,7 @@
             <div class="flex">
                 <!-- Logo con Isotipo StockPro -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ auth()->user()->role === 'admin' ? route('dashboard') : route('pos.index') }}" class="flex items-center space-x-3 group">
+                    <a href="{{ auth()->user()->isBusinessAdmin() ? route('dashboard') : route('pos.index') }}" class="flex items-center space-x-3 group">
                         <div class="p-1.5 bg-emerald-50 rounded-xl border border-emerald-100 group-hover:scale-105 transition-transform duration-200">
                             <svg class="w-8 h-8" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <defs>
@@ -28,7 +28,7 @@
                 </div>
 
                 <!-- Navigation Links (Menús Organizados para Admin) -->
-                @if(auth()->user()->role === 'admin')
+                @if(auth()->user()->isBusinessAdmin())
                     <div class="hidden space-x-4 sm:-my-px sm:ms-10 sm:flex sm:items-center">
                         
                         <!-- Dashboard -->
@@ -36,9 +36,11 @@
                             {{ __('Dashboard') }}
                         </x-nav-link>
 
-                        <x-nav-link :href="route('admin.payments.index')" :active="request()->routeIs('admin.payments.*')">
-                         {{ __('Verificar Pagos') }}
-                        </x-nav-link>
+                        @if(auth()->user()->isSuperadmin())
+                            <x-nav-link :href="route('admin.payments.index')" :active="request()->routeIs('admin.payments.*')">
+                             {{ __('Verificar Pagos') }}
+                            </x-nav-link>
+                        @endif
 
                         <!-- Menú Desplegable: Catálogo -->
                         <x-dropdown align="left" width="48">
@@ -99,9 +101,9 @@
             <!-- Menú del Usuario -->
             <div class="hidden sm:flex sm:items-center sm:ms-6 gap-2">
 
-                <!-- Insignia del Contador de Suscripción para Admin y Client -->
+                <!-- Insignia del Contador de Suscripción (solo dueños de negocio) -->
                 @auth
-                    @if(in_array(auth()->user()->role, ['admin', 'client']))
+                    @if(auth()->user()->isOwner())
                         @php
                             $user = auth()->user();
                             $daysLeft = 0;
@@ -146,7 +148,7 @@
                         <button class="inline-flex items-center px-3 py-2 border border-gray-200 text-sm leading-4 font-semibold rounded-xl text-gray-700 bg-gray-50 hover:bg-gray-100 focus:outline-none transition ease-in-out duration-150">
                             <div>{{ Auth::user()->name }}</div>
                             <span class="ml-2 px-1.5 py-0.5 text-[10px] uppercase font-bold rounded bg-emerald-100 text-emerald-800">
-                                {{ Auth::user()->role }}
+                                {{ ['superadmin' => 'Superadmin', 'owner' => 'Admin', 'cashier' => 'Cajero'][Auth::user()->role] ?? Auth::user()->role }}
                             </span>
                             <div class="ms-1">
                                 <svg class="fill-current h-4 w-4 text-gray-400" viewBox="0 0 20 20">
@@ -161,10 +163,12 @@
                             👤 Mi Perfil
                         </x-dropdown-link>
 
-                        <!-- Suscripción -->
-                        <x-dropdown-link :href="route('subscription.renew')">
-                            💳 Suscripción y Estado
-                        </x-dropdown-link>
+                        <!-- Suscripción (el cajero no gestiona pagos) -->
+                        @unless(auth()->user()->isCashier())
+                            <x-dropdown-link :href="route('subscription.renew')">
+                                💳 Suscripción y Estado
+                            </x-dropdown-link>
+                        @endunless
 
                         <!-- Manual de Usuario -->
                         <x-dropdown-link :href="route('manual.pdf')" target="_blank">

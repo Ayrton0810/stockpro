@@ -53,7 +53,13 @@
                         </div>
 
                         <div>
-                            <label class="block text-gray-700 font-bold mb-2">Precio ($)</label>
+                            <label class="block text-gray-700 font-bold mb-2">Costo ($)</label>
+                            <input type="number" step="0.01" min="0" name="cost_price" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" required value="{{ old('cost_price', $product->cost_price) }}">
+                            @error('cost_price') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-bold mb-2">Precio de Venta ($)</label>
                             <input type="number" step="0.01" name="price" class="w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" required value="{{ old('price', $product->sale_price ?? $product->price) }}">
                             @error('price') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                         </div>

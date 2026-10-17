@@ -27,7 +27,7 @@
                         <label for="role" class="block text-xs font-bold text-gray-700 uppercase mb-1">Rol en el Sistema</label>
                         <select name="role" id="role" class="w-full rounded-md border-gray-300 text-sm focus:border-indigo-500 focus:ring-indigo-500">
                             <option value="cashier" {{ old('role') == 'cashier' ? 'selected' : '' }}>Cajero (Acceso Limitado a POS)</option>
-                            <option value="admin" {{ old('role') == 'admin' ? 'selected' : '' }}>Administrador (Acceso Total)</option>
+                            <option value="owner" {{ old('role') == 'owner' ? 'selected' : '' }}>Administrador (Acceso Total)</option>
                         </select>
                         @error('role') <span class="text-xs text-red-600 mt-1 block">{{ $message }}</span> @enderror
                     </div>

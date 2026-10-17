@@ -9,6 +9,7 @@ use App\Models\SaleItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\Setting;
 class PosController extends Controller
@@ -37,27 +38,39 @@ class PosController extends Controller
             'items.*.quantity' => 'required|integer|min:1',
             'payment_method' => 'required|in:cash,card,transfer,other',
             'paid_amount' => 'required|numeric|min:0',
+            'notes' => 'nullable|string|max:500',
         ]);
 
         try {
             $sale = DB::transaction(function () use ($request) {
+                // 1. Agrupar líneas repetidas del mismo producto (evita vender más stock del disponible
+                //    cuando el carrito trae el mismo producto en dos líneas) y bloquear en orden por id.
+                $quantities = collect($request->items)
+                    ->groupBy('product_id')
+                    ->map(fn ($lines) => (int) $lines->sum('quantity'))
+                    ->sortKeys();
+
                 $subtotal = 0;
                 $itemsToCreate = [];
 
-                // 1. Validar stock y preparar ítems
-                foreach ($request->items as $itemData) {
-                    $product = Product::lockForUpdate()->findOrFail($itemData['product_id']);
+                // 2. Validar stock y preparar ítems
+                foreach ($quantities as $productId => $quantity) {
+                    $product = Product::lockForUpdate()->findOrFail($productId);
 
-                    if ($product->current_stock < $itemData['quantity']) {
+                    if (! $product->is_active) {
+                        throw new \Exception("El producto '{$product->name}' no está disponible para la venta.");
+                    }
+
+                    if ($product->current_stock < $quantity) {
                         throw new \Exception("Stock insuficiente para '{$product->name}'. Disponible: {$product->current_stock}");
                     }
 
-                    $itemSubtotal = $product->sale_price * $itemData['quantity'];
+                    $itemSubtotal = $product->sale_price * $quantity;
                     $subtotal += $itemSubtotal;
 
                     $itemsToCreate[] = [
                         'product' => $product,
-                        'quantity' => $itemData['quantity'],
+                        'quantity' => $quantity,
                         'unit_price' => $product->sale_price,
                         'subtotal' => $itemSubtotal,
                     ];
@@ -72,14 +85,11 @@ class PosController extends Controller
 
                 $changeAmount = $request->paid_amount - $total;
 
-                // 2. Generar correlativo del comprobante
-                $lastSale = Sale::latest()->first();
-                $nextId = $lastSale ? $lastSale->id + 1 : 1;
-                $invoiceNumber = 'V-' . str_pad($nextId, 6, '0', STR_PAD_LEFT);
-
-                // 3. Crear cabecera de Venta
+                // 3. Crear cabecera de Venta.
+                // El correlativo se deriva del id autoincremental (único y sin condiciones de carrera):
+                // primero se guarda con un número temporal y enseguida se fija el definitivo.
                 $sale = Sale::create([
-                    'invoice_number' => $invoiceNumber,
+                    'invoice_number' => 'TMP-' . Str::uuid(),
                     'user_id' => Auth::id(),
                     'subtotal' => $subtotal,
                     'tax' => $tax,
@@ -88,6 +98,10 @@ class PosController extends Controller
                     'paid_amount' => $request->paid_amount,
                     'change_amount' => $changeAmount,
                     'notes' => $request->notes,
+                ]);
+
+                $sale->update([
+                    'invoice_number' => 'V-' . str_pad($sale->id, 6, '0', STR_PAD_LEFT),
                 ]);
 
                 // 4. Registrar ítems y descontar inventario

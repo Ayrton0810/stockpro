@@ -1,101 +1,95 @@
 # StockPro - Sistema de Inventario y Punto de Venta (POS)
 
-StockPro es un sistema web moderno de gestión de inventarios y punto de venta diseñado para optimizar el control de stock, la facturación rápida y la administración comercial de pequeñas y medianas empresas. Consta de una arquitectura multi-rol que delimita de forma estricta el acceso entre administradores y cajeros.
+StockPro es un sistema web de gestión de inventarios y punto de venta para pequeños y medianos comercios, con un modelo de suscripción (SaaS) y control de acceso por roles.
 
 ---
 
-## 🛠️ Tecnologías Utilizadas
+## Tecnologías
 
-* **Framework backend:** Laravel 12
-* **Base de datos:** MySQL
-* **Frontend:** Alpine.js, Tailwind CSS, Laravel Blade
-* **Manejo de assets:** Vite
+* **Backend:** Laravel 12 (PHP >= 8.2)
+* **Base de datos:** MySQL / MariaDB
+* **Frontend:** Blade, Alpine.js, Tailwind CSS, Vite
 * **Pruebas:** PHPUnit
 
 ---
 
-## 🚀 Características Principales
+## Roles
 
-* **Control de Acceso Basado en Roles (RBAC):**
-  * **Administrador:** Acceso total a tableros, usuarios, compras, inventario, reportes y configuración general del ticket/empresa.
-  * **Cajero:** Interfaz simplificada y directa al módulo de Punto de Venta (POS), restringiendo acciones administrativas críticas.
-* **Punto de Venta (POS):**
-  * Búsqueda ágil de productos por código SKU o nombre.
-  * Procesamiento de cobros en tiempo real.
-  * Generación e impresión de tickets de venta parametrizables.
-* **Gestión de Inventarios:**
-  * Control de stock mínimo y alertas automáticas de reabastecimiento.
-  * Registro de entradas de mercancía vinculadas a proveedores.
-  * Trazabilidad completa de movimientos de inventario (ventas, entradas y ajustes).
-* **Base de Datos con Datos de Prueba:**
-  * Seeders y Factories optimizados para simular un entorno real con datos de productos en español.
+| Rol | Quién es | Acceso |
+|---|---|---|
+| `superadmin` | Dueño de la plataforma | Todo, y es el único que aprueba o rechaza pagos de suscripción (`/admin/payments`). |
+| `owner` | Dueño / administrador de un negocio | Dashboard, inventario, productos, ventas, reportes, usuarios, configuración, POS y renovación de suscripción. |
+| `cashier` | Cajero | Solo el POS. |
+
+Los cajeros dependen de la suscripción del dueño del negocio.
 
 ---
 
-## 📦 Requisitos Previos
+## Características
 
-Asegúrate de contar con las siguientes herramientas instaladas en tu servidor o entorno local:
+* **POS:** ventas transaccionales con bloqueo de stock, cambio, correlativo `V-000001` y ticket en PDF.
+* **Inventario:** movimientos de entrada, salida y ajuste con trazabilidad (stock anterior, nuevo y usuario).
+* **Catálogo:** productos (costo y precio de venta por separado, atributos dinámicos), categorías y proveedores.
+* **Administración:** dashboard con KPIs, historial de ventas, reportes en Excel y PDF, gestión de usuarios.
+* **SaaS:** landing comercial, registro con prueba gratuita de 14 días, planes con límite de cajeros, reporte de pago manual y aprobación del superadmin, asistente de configuración inicial.
 
-* **PHP:** >= 8.2 (con extensiones `pdo`, `mbstring`, `bcmath`, `xml`)
-* **Composer:** >= 2.x
-* **Node.js:** >= 18.x y **NPM**
-* **Base de datos:** MySQL / MariaDB
+Los planes (nombres, precios y límites) están en `config/plans.php`.
 
 ---
 
-## 🔧 Guía de Instalación y Configuración
+## Instalación local
 
-Sigue estos pasos para clonar e instalar el proyecto localmente:
-
-### 1. Clonar el repositorio
 ```bash
-git clone [https://github.com/tu-usuario/stockpro.git](https://github.com/tu-usuario/stockpro.git)
+git clone https://github.com/Ayrton0810/stockpro.git
 cd stockpro
-
-
-##Instalar dependencias de PHP y JavaScript
 
 composer install
 npm install
 
-
-##Configurar las variables de entorno
-
-Copia el archivo de ejemplo .env.example y renómbralo a .env: 
-
 cp .env.example .env
-
-
-##Abre el archivo .env y ajusta las credenciales de tu base de datos y localización:
-
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=stockpro
-DB_USERNAME=root
-DB_PASSWORD=
-
-APP_LOCALE=es
-APP_FAKER_LOCALE=es_ES
-
-
-##Generar la clave de la aplicación:
 php artisan key:generate
+```
 
-##Ejecutar migraciones y sembrar la base de datos Este comando creará la estructura de las tablas e insertará usuarios por defecto, datos de configuración del ticket, categorías, proveedores y 20 productos de prueba en español: php artisan migrate:fresh --seed
+Configura la conexión a la base de datos en `.env` y luego:
 
+```bash
+php artisan migrate --seed
+npm run dev
+php artisan serve
+```
 
-##Compilar assets y levantar el servidor de desarrollo En una terminal ejecuta el servidor de desarrollo de Laravel: php artisan serve
+En `local` el seeder crea un superadmin de demostración: `admin@admin.com` / `12345678`
+(puedes cambiar la contraseña con `SEED_ADMIN_PASSWORD` en `.env`). **Estas credenciales no se crean fuera de local/testing.**
 
-##En otra terminal ejecuta la compilación de assets de Vite: npm run dev
+### Crear el superadmin en otros entornos
 
-##El sistema estará accesible en http://127.0.0.1:8000
+```bash
+php artisan stockpro:create-superadmin
+```
 
-##Tras ejecutar php artisan migrate:fresh --seed, puedes acceder con los siguientes usuarios de prueba:
+Te pedirá nombre, correo y una contraseña de al menos 12 caracteres.
 
-##Rol:          Correo Electrónico:  Contraseña:  Redirección Inicial
-##Administrador admin@admin.com      password     Dashboard
-##Cajero        cajero@cajero.com    password     Punto de Venta (POS)
+---
 
+## Pruebas
 
-##Para ejecutar la suite de pruebas unitarias y de integración de PHPUnit: php artisan test
+```bash
+php artisan test
+```
+
+---
+
+## Despliegue a producción
+
+1. Copia `.env.production.example` a `.env` en el servidor y completa los valores.
+   Debe quedar `APP_ENV=production` y `APP_DEBUG=false`. **Nunca subas el `.env` a Git.**
+2. Sirve la aplicación solo por HTTPS (con `SESSION_SECURE_COOKIE=true`).
+3. Ejecuta `composer install --no-dev --optimize-autoloader`, `npm run build` y `php artisan migrate --force`.
+4. Crea el superadmin con `php artisan stockpro:create-superadmin`.
+5. Programa el cron que ejecuta las tareas diarias (vencimiento de suscripciones):
+
+```
+* * * * * cd /ruta/a/stockpro && php artisan schedule:run >> /dev/null 2>&1
+```
+
+6. Configura un correo real (`MAIL_*`); hoy los correos solo se escriben en el log.

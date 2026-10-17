@@ -24,7 +24,7 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * Handle an incoming registration request.
+     * Registra a un nuevo dueño de negocio con su periodo de prueba.
      *
      * @throws ValidationException
      */
@@ -34,18 +34,32 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'plan' => ['nullable', 'string', 'max:50'],
         ]);
 
-        $user = User::create([
+        // Un plan desconocido o manipulado en la URL no rompe el registro: se usa el plan por defecto.
+        $requested = strtolower(trim((string) $request->input('plan')));
+        $plan = array_key_exists($requested, config('plans.plans')) ? $requested : config('plans.default');
+
+        $user = new User([
             'name' => $request->name,
             'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'password' => $request->password,
         ]);
+
+        // Campos sensibles: se asignan aquí de forma explícita, nunca desde el formulario.
+        $user->forceFill([
+            'role' => User::ROLE_OWNER,
+            'subscription_status' => 'trial',
+            'subscription_plan' => $plan,
+            'trial_ends_at' => now()->addDays((int) config('plans.trial_days')),
+            'onboarding_completed' => false,
+        ])->save();
 
         event(new Registered($user));
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect()->route($user->homeRoute());
     }
 }

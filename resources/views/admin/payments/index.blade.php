@@ -49,6 +49,9 @@
                                         <td class="px-4 py-3">
                                             <div class="font-bold text-gray-900">{{ $report->user?->name ?? 'Usuario No Encontrado' }}</div>
                                             <div class="text-xs text-gray-500">{{ $report->user?->email ?? '-' }}</div>
+                                            <div class="mt-1 inline-block px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-indigo-50 text-indigo-700">
+                                                Plan: {{ config('plans.plans.' . $report->plan . '.name', $report->plan) }}
+                                            </div>
                                         </td>
                                         <td class="px-4 py-3 font-medium text-gray-800">{{ $report->bank_origin }}</td>
                                         <td class="px-4 py-3 font-mono text-xs text-gray-800">{{ $report->reference }}</td>

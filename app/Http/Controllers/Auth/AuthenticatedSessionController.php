@@ -23,19 +23,14 @@ class AuthenticatedSessionController extends Controller
      * Handle an incoming authentication request.
      */
     public function store(LoginRequest $request): RedirectResponse
-{
-    $request->authenticate();
+    {
+        $request->authenticate();
 
-    $request->session()->regenerate();
+        $request->session()->regenerate();
 
-    // Redirección basada en el rol del usuario
-    if (Auth::user()->role === 'admin') {
-        return redirect()->intended(route('dashboard'));
+        // Cajero -> POS; dueño sin onboarding -> wizard; resto -> dashboard.
+        return redirect()->intended(route(Auth::user()->homeRoute()));
     }
-
-    // Si es cajero ('cashier' / 'cajero'), redirigir al Punto de Venta (POS)
-    return redirect()->intended(route('pos.index'));
-}
 
     /**
      * Destroy an authenticated session.

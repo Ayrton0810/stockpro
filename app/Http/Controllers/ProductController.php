@@ -55,6 +55,7 @@ class ProductController extends Controller
             'sku'         => 'required|string|unique:products,sku',
             'category_id' => 'required|exists:categories,id',
             'supplier_id' => 'nullable|exists:suppliers,id',
+            'cost_price'  => 'required|numeric|min:0',
             'price'       => 'required|numeric|min:0',
             'stock'       => 'required|integer|min:0',
             'description' => 'nullable|string',
@@ -77,19 +78,19 @@ class ProductController extends Controller
             'sku'           => $validated['sku'],
             'category_id'   => $validated['category_id'],
             'sale_price'    => $validated['price'],
-            'cost_price'    => $validated['price'],
+            'cost_price'    => $validated['cost_price'],
             'current_stock' => $validated['stock'],
             'min_stock'     => 5,
             'unit_type'     => 'unit',
             'is_active'     => true,
-            'description'   => $validated['description'],
+            'description'   => $validated['description'] ?? null,
             'attributes'    => $attributes,
         ]);
 
         // Asociar proveedor en tabla pivote
         if (!empty($validated['supplier_id'])) {
             $product->suppliers()->attach($validated['supplier_id'], [
-                'last_cost_price' => $validated['price']
+                'last_cost_price' => $validated['cost_price']
             ]);
         }
 
@@ -113,6 +114,7 @@ class ProductController extends Controller
             'sku'         => 'required|string|unique:products,sku,' . $product->id,
             'category_id' => 'required|exists:categories,id',
             'supplier_id' => 'nullable|exists:suppliers,id',
+            'cost_price'  => 'required|numeric|min:0',
             'price'       => 'required|numeric|min:0',
             'stock'       => 'required|integer|min:0',
             'description' => 'nullable|string',
@@ -134,13 +136,14 @@ class ProductController extends Controller
             'sku'           => $validated['sku'],
             'category_id'   => $validated['category_id'],
             'sale_price'    => $validated['price'],
+            'cost_price'    => $validated['cost_price'],
             'current_stock' => $validated['stock'],
-            'description'   => $validated['description'],
+            'description'   => $validated['description'] ?? null,
             'attributes'    => $attributes,
         ]);
 
         if (!empty($validated['supplier_id'])) {
-            $product->suppliers()->sync([$validated['supplier_id'] => ['last_cost_price' => $validated['price']]]);
+            $product->suppliers()->sync([$validated['supplier_id'] => ['last_cost_price' => $validated['cost_price']]]);
         } else {
             $product->suppliers()->detach();
         }

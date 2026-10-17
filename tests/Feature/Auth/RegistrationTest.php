@@ -26,6 +26,7 @@ class RegistrationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        // Un dueño recién registrado va al asistente de configuración inicial.
+        $response->assertRedirect(route('onboarding.index', absolute: false));
     }
 }

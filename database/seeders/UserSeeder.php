@@ -4,17 +4,30 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create([
-            'name'     => 'Administrador',
+        // Nunca se siembran credenciales conocidas fuera de local/testing.
+        if (! app()->environment('local', 'testing')) {
+            $this->command?->warn('UserSeeder omitido: en este entorno crea el superadmin con "php artisan stockpro:create-superadmin".');
+
+            return;
+        }
+
+        $user = new User([
+            'name'     => 'Administrador (demo)',
             'email'    => 'admin@admin.com',
-            'role'     => 'admin',
-            'password' => Hash::make('12345678'),
+            'password' => env('SEED_ADMIN_PASSWORD', '12345678'),
         ]);
+
+        $user->forceFill([
+            'role'                 => User::ROLE_SUPERADMIN,
+            'subscription_status'  => 'active',
+            'subscription_plan'    => 'vitalicia',
+            'onboarding_completed' => true,
+            'email_verified_at'    => now(),
+        ])->save();
     }
 }
