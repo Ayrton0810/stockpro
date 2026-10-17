@@ -8,7 +8,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white min-h-screen">
 
-    <!-- HEADER / NAVBAR (Ancho completo 100% sin bordes laterales) -->
+    <!-- HEADER / NAVBAR -->
     <header class="w-full bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800/80 shadow-md">
         <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
             <div class="flex items-center space-x-2.5">
@@ -29,7 +29,7 @@
                     </a>
                 @else
                     <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-300 hover:text-white transition">Iniciar Sesión</a>
-                    <a href="{{ route('register') }}" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition shadow-lg shadow-indigo-600/30">
+                    <a href="{{ route('register', ['plan' => 'pro']) }}" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition shadow-lg shadow-indigo-600/30">
                         Probar Gratis
                     </a>
                 @endauth
@@ -55,7 +55,7 @@
             </p>
 
             <div class="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4">
-                <a href="{{ route('register') }}" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white text-base font-extrabold px-8 py-4 rounded-xl transition shadow-xl shadow-indigo-600/40 transform hover:-translate-y-0.5">
+                <a href="{{ route('register', ['plan' => 'pro']) }}" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 text-white text-base font-extrabold px-8 py-4 rounded-xl transition shadow-xl shadow-indigo-600/40 transform hover:-translate-y-0.5">
                     Comenzar Prueba Gratis (14 Días)
                 </a>
                 <a href="#caracteristicas" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-base font-bold px-8 py-4 rounded-xl transition">
@@ -137,7 +137,7 @@
                         <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Reportes diarios</li>
                     </ul>
                 </div>
-                <a href="{{ route('register') }}" class="mt-8 w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-xl text-center transition border border-slate-700">
+                <a href="{{ route('register', ['plan' => 'emprendedor']) }}" class="mt-8 w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-xl text-center transition border border-slate-700 block">
                     Crear Cuenta
                 </a>
             </div>
@@ -161,7 +161,7 @@
                         <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Soporte prioritario</li>
                     </ul>
                 </div>
-                <a href="{{ route('register') }}" class="mt-8 w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 rounded-xl text-center transition shadow-lg shadow-indigo-600/30">
+                <a href="{{ route('register', ['plan' => 'pro']) }}" class="mt-8 w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 rounded-xl text-center transition shadow-lg shadow-indigo-600/30 block">
                     Probar Gratis 14 Días
                 </a>
             </div>
@@ -172,7 +172,7 @@
                     <h3 class="text-xl font-bold text-white">Licencia Vitalicia</h3>
                     <p class="text-slate-400 text-sm mt-1">Pago único. Propiedad y despliegue permanente.</p>
                     <div class="mt-6 flex items-baseline">
-                        <span class="text-4xl font-black text-white">$350</span>
+                        <span class="text-4xl font-black text-white">$100</span>
                         <span class="text-slate-400 text-sm font-semibold ml-2">/ pago único</span>
                     </div>
                     <ul class="mt-8 space-y-3.5 text-sm text-slate-300">
@@ -182,7 +182,7 @@
                         <li class="flex items-center gap-3"><span class="text-indigo-400 font-bold">✓</span> Actualizaciones por 1 año</li>
                     </ul>
                 </div>
-                <a href="{{ route('register') }}" class="mt-8 w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-xl text-center transition border border-slate-700">
+                <a href="{{ route('register', ['plan' => 'vitalicia']) }}" class="mt-8 w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 rounded-xl text-center transition border border-slate-700 block">
                     Solicitar Licencia
                 </a>
             </div>
