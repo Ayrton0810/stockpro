@@ -17,6 +17,13 @@ class Setting extends Model
         'address',
         'currency_symbol',
         'tax_percentage',
+        'exchange_rate',
+        'exchange_rate_updated_at',
         'receipt_footer',
+    ];
+
+    protected $casts = [
+        'exchange_rate'            => 'float',
+        'exchange_rate_updated_at' => 'datetime',
     ];
 }

@@ -153,6 +153,16 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
+        $hasSales = \App\Models\SaleItem::where('product_id', $product->id)->exists();
+        $hasMovements = \App\Models\InventoryMovement::where('product_id', $product->id)->exists();
+
+        if ($hasSales || $hasMovements) {
+            return redirect()->route('products.index')->with(
+                'error',
+                "No se puede eliminar '{$product->name}' porque ya tiene historial de ventas o movimientos de inventario."
+            );
+        }
+
         $product->suppliers()->detach();
         $product->delete();
 

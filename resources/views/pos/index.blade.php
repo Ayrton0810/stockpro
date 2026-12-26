@@ -8,7 +8,7 @@
     <div class="py-6" x-data="posSystem()">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
+                
                 <!-- Columna Izquierda: Buscador y Catálogo de Productos (7 Cols) -->
                 <div class="lg:col-span-7 space-y-4">
                     <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
@@ -86,9 +86,14 @@
 
                         <!-- Resumen de Totales y Botón de Cobro -->
                         <div class="border-t pt-4 mt-4 space-y-3">
-                            <div class="flex justify-between text-base font-bold text-gray-900">
+                            <div class="flex justify-between items-start text-base font-bold text-gray-900">
                                 <span>Total a Pagar:</span>
-                                <span class="text-2xl text-indigo-600" x-text="'$' + total.toFixed(2)"></span>
+                                <div class="text-right">
+                                    <div class="text-2xl text-indigo-600" x-text="'$' + total.toFixed(2)"></div>
+                                    <template x-if="exchangeRate > 0">
+                                        <div class="text-xs font-semibold text-amber-700" x-text="'Bs. ' + formatBs(total * exchangeRate)"></div>
+                                    </template>
+                                </div>
                             </div>
 
                             <button 
@@ -114,34 +119,62 @@
                     <div>
                         <span class="text-sm text-gray-600">Total a Cobrar:</span>
                         <div class="text-3xl font-extrabold text-indigo-600" x-text="'$' + total.toFixed(2)"></div>
+                        <template x-if="exchangeRate > 0">
+                            <div class="text-sm font-bold text-amber-700 mt-0.5" x-text="'Ref. BCV: Bs. ' + formatBs(total * exchangeRate)"></div>
+                        </template>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Método de Pago</label>
+                            <select x-model="paymentMethod" class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm">
+                                <option value="cash">Efectivo</option>
+                                <option value="card">Tarjeta / Punto</option>
+                                <option value="transfer">Transferencia / Pago Móvil</option>
+                                <option value="other">Otro</option>
+                            </select>
+                        </div>
+
+                        <div x-show="exchangeRate > 0">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Moneda Recibida</label>
+                            <select x-model="paymentCurrency" @change="onCurrencyChange()" class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-sm font-semibold">
+                                <option value="VES">Bolívares (Bs.)</option>
+                                <option value="USD">Dólares ($)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Método de Pago</label>
-                        <select x-model="paymentMethod" class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                            <option value="cash">Efectivo</option>
-                            <option value="card">Tarjeta / Punto</option>
-                            <option value="transfer">Transferencia</option>
-                            <option value="other">Otro</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Monto Entregado por Cliente ($)</label>
-                        <input type="number" step="0.01" x-model.number="paidAmount" class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-lg font-bold">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                            <span x-text="paymentCurrency === 'VES' && exchangeRate > 0 ? 'Monto Entregado por Cliente (Bs.)' : 'Monto Entregado por Cliente ($)'"></span>
+                        </label>
+                        <input type="number" step="0.01" x-model.number="paidAmountInput" class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 text-lg font-bold">
+                        <template x-if="paymentCurrency === 'VES' && exchangeRate > 0">
+                            <div class="text-xs text-gray-500 mt-1" x-text="'Equivale a: $' + paidAmountUsd.toFixed(2)"></div>
+                        </template>
                     </div>
 
                     <div class="bg-gray-50 p-3 rounded-lg border">
                         <div class="flex justify-between text-sm font-semibold">
                             <span>Cambio / Devuelta:</span>
-                            <span :class="changeAmount < 0 ? 'text-red-600' : 'text-green-600'" class="text-lg" x-text="'$' + changeAmount.toFixed(2)"></span>
+                            <div class="text-right">
+                                <template x-if="paymentCurrency === 'VES' && exchangeRate > 0">
+                                    <div>
+                                        <span :class="changeAmountBs < -0.05 ? 'text-red-600' : 'text-green-600'" class="text-lg font-bold" x-text="'Bs. ' + formatBs(Math.max(0, changeAmountBs))"></span>
+                                        <div class="text-xs text-gray-500" x-text="'($' + Math.max(0, changeAmountUsd).toFixed(2) + ')'"></div>
+                                    </div>
+                                </template>
+                                <template x-if="paymentCurrency !== 'VES' || exchangeRate <= 0">
+                                    <span :class="changeAmountUsd < -0.01 ? 'text-red-600' : 'text-green-600'" class="text-lg" x-text="'$' + changeAmountUsd.toFixed(2)"></span>
+                                </template>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="mt-6 flex space-x-3">
                     <button @click="showModal = false" class="flex-1 py-2 bg-gray-200 text-gray-800 rounded-md font-semibold hover:bg-gray-300 text-sm">Cancelar</button>
-                    <button @click="submitSale()" :disabled="paidAmount < total || processing" class="flex-1 py-2 bg-green-600 text-white rounded-md font-semibold hover:bg-green-700 text-sm disabled:opacity-50">
+                    <button @click="submitSale()" :disabled="!isPaymentEnough || processing" class="flex-1 py-2 bg-green-600 text-white rounded-md font-semibold hover:bg-green-700 text-sm disabled:opacity-50">
                         <span x-show="!processing">Completar Venta</span>
                         <span x-show="processing">Procesando...</span>
                     </button>
@@ -153,14 +186,25 @@
     <!-- Script Lógica POS con Alpine.js -->
     <script>
         function posSystem() {
+            const initialRate = {{ (float) (\App\Models\Setting::first()?->exchange_rate ?? 0) }};
+
             return {
                 products: @json($products),
+                exchangeRate: initialRate,
                 search: '',
                 cart: [],
                 showModal: false,
-                paymentMethod: 'cash',
-                paidAmount: 0,
+                paymentMethod: 'card',
+                paymentCurrency: initialRate > 0 ? 'VES' : 'USD',
+                paidAmountInput: 0,
                 processing: false,
+
+                formatBs(amount) {
+                    return Number(amount || 0).toLocaleString('es-VE', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                },
 
                 get filteredProducts() {
                     if (this.search.trim() === '') return this.products;
@@ -169,11 +213,37 @@
                 },
 
                 get total() {
-                    return this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                    return Number(this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0).toFixed(2));
                 },
 
-                get changeAmount() {
-                    return (this.paidAmount || 0) - this.total;
+                get totalBs() {
+                    return Number((this.total * this.exchangeRate).toFixed(2));
+                },
+
+                get paidAmountUsd() {
+                    const val = Number(this.paidAmountInput || 0);
+                    if (this.paymentCurrency === 'VES' && this.exchangeRate > 0) {
+                        if (Math.abs(val - this.totalBs) <= 0.05) {
+                            return this.total;
+                        }
+                        return Number((val / this.exchangeRate).toFixed(2));
+                    }
+                    return Number(val.toFixed(2));
+                },
+
+                get changeAmountUsd() {
+                    return Number((this.paidAmountUsd - this.total).toFixed(2));
+                },
+
+                get changeAmountBs() {
+                    return Number(((Number(this.paidAmountInput || 0)) - this.totalBs).toFixed(2));
+                },
+
+                get isPaymentEnough() {
+                    if (this.paymentCurrency === 'VES' && this.exchangeRate > 0) {
+                        return Number(this.paidAmountInput || 0) >= (this.totalBs - 0.05);
+                    }
+                    return Number(this.paidAmountInput || 0) >= (this.total - 0.01);
                 },
 
                 addToCart(product) {
@@ -220,8 +290,16 @@
                     }
                 },
 
+                onCurrencyChange() {
+                    if (this.paymentCurrency === 'VES' && this.exchangeRate > 0) {
+                        this.paidAmountInput = this.totalBs;
+                    } else {
+                        this.paidAmountInput = this.total;
+                    }
+                },
+
                 openPaymentModal() {
-                    this.paidAmount = this.total;
+                    this.onCurrencyChange();
                     this.showModal = true;
                 },
 
@@ -237,16 +315,15 @@
                             body: JSON.stringify({
                                 items: this.cart.map(i => ({ product_id: i.id, quantity: i.quantity })),
                                 payment_method: this.paymentMethod,
-                                paid_amount: this.paidAmount
+                                paid_amount: Math.max(this.total, this.paidAmountUsd)
                             })
                         });
 
                         const data = await response.json();
 
                         if (data.success) {
-                            // Abrir ticket térmico en pestaña nueva
                             window.open(`/pos/receipt/${data.sale_id}`, '_blank');
-                            window.location.reload(); // Recargar datos para refrescar stocks
+                            window.location.reload();
                         } else {
                             alert('Error: ' + data.message);
                         }

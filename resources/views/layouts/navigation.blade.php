@@ -101,6 +101,24 @@
             <!-- Menú del Usuario -->
             <div class="hidden sm:flex sm:items-center sm:ms-6 gap-2">
 
+                <!-- Tasa BCV (visible para todos; botón de sincronizar solo para admin) -->
+                @php
+                    $navSetting = \App\Models\Setting::first();
+                    $navRate = $navSetting?->exchange_rate ?? 0;
+                @endphp
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 shadow-sm">
+                    <span>💵 BCV:</span>
+                    <span class="text-emerald-700">Bs. {{ number_format((float) $navRate, 2, ',', '.') }}</span>
+                    @if(auth()->user()->isBusinessAdmin())
+                        <form method="POST" action="{{ route('settings.sync-rate') }}" class="inline">
+                            @csrf
+                            <button type="submit" title="Sincronizar tasa BCV" class="ml-0.5 text-slate-500 hover:text-emerald-600 transition cursor-pointer">
+                                🔄
+                            </button>
+                        </form>
+                    @endif
+                </div>
+
                 <!-- Insignia del Contador de Suscripción (solo dueños de negocio) -->
                 @auth
                     @if(auth()->user()->isOwner())

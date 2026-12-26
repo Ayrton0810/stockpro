@@ -84,6 +84,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             // Configuración del negocio
             Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
             Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
+            Route::post('/settings/sync-rate', [SettingController::class, 'syncExchangeRate'])->name('settings.sync-rate');
 
             // Historial de ventas
             Route::get('/sales', [SaleController::class, 'index'])->name('sales.index');

@@ -57,7 +57,15 @@ class SupplierController extends Controller
 
     public function destroy(Supplier $supplier)
     {
+        if ($supplier->products()->exists()) {
+            return redirect()->route('suppliers.index')->with(
+                'error',
+                "No se puede eliminar el proveedor '{$supplier->company_name}' porque tiene productos asociados."
+            );
+        }
+
         $supplier->delete();
+
         return redirect()->route('suppliers.index')->with('success', 'Proveedor eliminado.');
     }
 }

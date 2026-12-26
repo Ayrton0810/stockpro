@@ -7,6 +7,7 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class InventoryMovementController extends Controller
 {
@@ -37,6 +38,7 @@ class InventoryMovementController extends Controller
     public function create()
     {
         $products = Product::where('is_active', true)->orderBy('name')->get();
+
         return view('inventory.create', compact('products'));
     }
 
@@ -45,10 +47,12 @@ class InventoryMovementController extends Controller
      */
     public function store(Request $request)
     {
+        $minQty = $request->input('type') === 'adjustment' ? 0 : 1;
+
         $validated = $request->validate([
             'product_id' => 'required|exists:products,id',
             'type'       => 'required|in:in,out,adjustment',
-            'quantity'   => 'required|integer|min:1',
+            'quantity'   => "required|integer|min:{$minQty}",
             'reference'  => 'nullable|string|max:255',
             'notes'      => 'nullable|string|max:500',
         ]);
@@ -56,20 +60,20 @@ class InventoryMovementController extends Controller
         DB::transaction(function () use ($validated) {
             $product = Product::lockForUpdate()->findOrFail($validated['product_id']);
             $previousStock = $product->current_stock;
-            $qty = $validated['quantity'];
+            $qty = (int) $validated['quantity'];
 
             if ($validated['type'] === 'in') {
                 $newStock = $previousStock + $qty;
             } elseif ($validated['type'] === 'out') {
                 if ($previousStock < $qty) {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
-                        'quantity' => "Stock insuficiente. Stock actual disponible: {$previousStock}."
+                    throw ValidationException::withMessages([
+                        'quantity' => "Stock insuficiente. Stock actual disponible: {$previousStock}.",
                     ]);
                 }
                 $newStock = $previousStock - $qty;
             } else { // adjustment
                 $newStock = $qty; // El valor ingresado pasa a ser el nuevo stock total
-                $qty = $newStock - $previousStock; // Diferencia
+                $qty = $newStock - $previousStock; // Diferencia registrada en el kardex
             }
 
             // Actualizar stock en la tabla de productos

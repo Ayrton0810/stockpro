@@ -157,12 +157,17 @@ class PosController extends Controller
     /**
      * Imprime/Descarga el Ticket o Recibo de Venta en PDF.
      */
-    public function receipt($id)
-{
-    $sale = Sale::with(['user', 'details.product'])->findOrFail($id);
-    $setting = Setting::first(); // <--- Recupera los datos de la empresa
+   public function receipt($id)
+    {
+        $sale = Sale::with(['user', 'details.product'])->findOrFail($id);
 
-    $pdf = Pdf::loadView('pos.receipt', compact('sale', 'setting')); // <--- Pasa $setting a la vista
-    return $pdf->stream("ticket_venta_{$sale->id}.pdf");
-}
+        if (Auth::user()->isCashier() && $sale->user_id !== Auth::id()) {
+            abort(403, 'No tienes permiso para ver este comprobante.');
+        }
+
+        $setting = Setting::first();
+
+        $pdf = Pdf::loadView('pos.receipt', compact('sale', 'setting'));
+        return $pdf->stream("ticket_venta_{$sale->id}.pdf");
+    }
 }

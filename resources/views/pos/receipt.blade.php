@@ -20,6 +20,11 @@
     </style>
 </head>
 <body>
+    @php
+        $rate = (float) ($setting->exchange_rate ?? 0);
+        $currency = $setting->currency_symbol ?? '$';
+    @endphp
+
     <div class="text-center">
         <h2 style="margin: 0; font-size: 14px; text-transform: uppercase;">{{ $setting->company_name ?? 'STOCKPRO' }}</h2>
         @if(!empty($setting->tax_id))
@@ -55,8 +60,8 @@
                     <td colspan="2" class="bold">{{ $item->product_name }}</td>
                 </tr>
                 <tr>
-                    <td>{{ $item->quantity }} x {{ $setting->currency_symbol ?? '$' }}{{ number_format($item->unit_price, 2) }}</td>
-                    <td class="text-right">{{ $setting->currency_symbol ?? '$' }}{{ number_format($item->subtotal, 2) }}</td>
+                    <td>{{ $item->quantity }} x {{ $currency }}{{ number_format($item->unit_price, 2) }}</td>
+                    <td class="text-right">{{ $currency }}{{ number_format($item->subtotal, 2) }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -66,16 +71,26 @@
 
     <table>
         <tr>
-            <td class="bold">TOTAL:</td>
-            <td class="text-right bold" style="font-size: 12px;">{{ $setting->currency_symbol ?? '$' }}{{ number_format($sale->total, 2) }}</td>
+            <td class="bold">TOTAL ({{ $currency }}):</td>
+            <td class="text-right bold" style="font-size: 12px;">{{ $currency }}{{ number_format($sale->total, 2) }}</td>
         </tr>
+        @if($rate > 0)
+            <tr>
+                <td>TASA BCV:</td>
+                <td class="text-right">Bs. {{ number_format($rate, 2, ',', '.') }}</td>
+            </tr>
+            <tr>
+                <td class="bold">TOTAL (Bs.):</td>
+                <td class="text-right bold" style="font-size: 11px;">Bs. {{ number_format($sale->total * $rate, 2, ',', '.') }}</td>
+            </tr>
+        @endif
         <tr>
             <td>PAGADO:</td>
-            <td class="text-right">{{ $setting->currency_symbol ?? '$' }}{{ number_format($sale->paid_amount, 2) }}</td>
+            <td class="text-right">{{ $currency }}{{ number_format($sale->paid_amount, 2) }}</td>
         </tr>
         <tr>
             <td>CAMBIO:</td>
-            <td class="text-right">{{ $setting->currency_symbol ?? '$' }}{{ number_format($sale->change_amount, 2) }}</td>
+            <td class="text-right">{{ $currency }}{{ number_format($sale->change_amount, 2) }}</td>
         </tr>
     </table>
 
