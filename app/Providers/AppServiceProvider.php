@@ -24,8 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // En producción todo el tráfico y los enlaces generados deben ir por HTTPS.
-        if ($this->app->environment('production')) {
+        // En producción o detrás de un proxy/túnel HTTPS (ej. Cloudflare),
+        // todo el tráfico y los enlaces generados deben ir por HTTPS.
+        if ($this->app->environment('production') || request()->header('x-forwarded-proto') === 'https') {
             URL::forceScheme('https');
         }
 
