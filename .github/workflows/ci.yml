@@ -29,17 +29,6 @@ jobs:
         continue-on-error: true
         run: composer audit --no-interaction
 
-      - name: Configurar entorno de pruebas
-        run: |
-          cp .env.example .env
-          php artisan key:generate
-
-      - name: Ejecutar suite de pruebas (PHPUnit)
-        env:
-          DB_CONNECTION: sqlite
-          DB_DATABASE: ':memory:'
-        run: php artisan test
-
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
@@ -50,3 +39,14 @@ jobs:
         run: |
           npm ci
           npm run build
+
+      - name: Configurar entorno de pruebas
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Ejecutar suite de pruebas (PHPUnit)
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+        run: php artisan test
