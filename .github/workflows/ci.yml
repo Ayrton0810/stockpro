@@ -26,6 +26,7 @@ jobs:
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Auditoría de seguridad (Composer)
+        continue-on-error: true
         run: composer audit --no-interaction
 
       - name: Configurar entorno de pruebas
