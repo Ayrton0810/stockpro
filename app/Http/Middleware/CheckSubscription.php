@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\PaymentReport;
 use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
@@ -27,24 +28,32 @@ class CheckSubscription
         $account = $user->billingOwner();
 
         if (! $this->isExpired($account)) {
+            view()->share('subscriptionExpired', false);
+            view()->share('inGracePeriod', false);
             return $next($request);
         }
 
-        // Persistimos el estado vencido.
+        // Persistimos el estado vencido (sin borrar el plan anterior).
         if ($account->subscription_status !== 'expired') {
             $account->forceFill(['subscription_status' => 'expired'])->save();
         }
 
-        // El cajero no puede pagar: se le informa que contacte al dueño.
-        if ($user->isCashier()) {
-            abort(403, 'La suscripción del negocio ha vencido. Contacta al administrador para reactivarla.');
+        // Periodo de gracia: si hay un pago pendiente reportado en las últimas 48 h,
+        // permitimos operar normalmente (dueño y cajeros) mientras se verifica.
+        if ($this->hasActiveGracePeriod($account)) {
+            view()->share('subscriptionExpired', false);
+            view()->share('inGracePeriod', true);
+            return $next($request);
         }
 
-        // El dueño solo puede entrar a renovación y reporte de pago.
-        if (! $request->routeIs('subscription.renew', 'subscription.report', 'logout')) {
-            return redirect()->route('subscription.renew')
-                ->with('warning', 'Tu suscripción o periodo de prueba ha expirado. Realiza tu pago para reactivar el servicio.');
+        // En modo Starter (degradado) solo opera el dueño: los cajeros ven un aviso claro.
+        if ($user->isCashier()) {
+            abort(403, 'El plan del negocio ha vencido y pasó a modo Starter (solo administrador). Contacta al dueño para reactivar el plan.');
         }
+
+        // Degradación grácil: el dueño mantiene acceso con aviso para renovar.
+        view()->share('subscriptionExpired', true);
+        view()->share('inGracePeriod', false);
 
         return $next($request);
     }
@@ -57,5 +66,13 @@ class CheckSubscription
         return ($account->subscription_status === 'trial' && $trialExpired)
             || $account->subscription_status === 'expired'
             || ($account->subscription_status === 'active' && $subExpired);
+    }
+
+    private function hasActiveGracePeriod(User $account): bool
+    {
+        return PaymentReport::where('user_id', $account->id)
+            ->where('status', 'pending')
+            ->where('created_at', '>=', now()->subHours(48))
+            ->exists();
     }
 }

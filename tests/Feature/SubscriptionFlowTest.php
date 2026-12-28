@@ -75,12 +75,18 @@ class SubscriptionFlowTest extends TestCase
 
     /* ------------------------ Vencimiento / bloqueo ------------------------ */
 
-    public function test_owner_with_expired_trial_is_sent_to_renewal(): void
+    public function test_owner_with_expired_trial_is_degraded_gracefully(): void
     {
         $owner = User::factory()->trialExpired()->create();
 
-        $this->actingAs($owner)->get('/dashboard')->assertRedirect(route('subscription.renew'));
-        $this->actingAs($owner)->get('/pos')->assertRedirect(route('subscription.renew'));
+        $this->actingAs($owner)->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('subscriptionExpired', true);
+
+        $this->actingAs($owner)->get('/pos')
+            ->assertOk()
+            ->assertViewHas('subscriptionExpired', true);
+
         $this->assertSame('expired', $owner->fresh()->subscription_status);
     }
 
@@ -300,5 +306,63 @@ class SubscriptionFlowTest extends TestCase
         $this->actingAs($owner)->get("/users/{$superadmin->id}/edit")->assertForbidden();
         $this->actingAs($owner)->delete("/users/{$superadmin->id}")->assertForbidden();
         $this->assertNotNull($superadmin->fresh());
+    }
+
+
+
+    public function test_pending_payment_grants_48h_grace_period_to_owner_and_cashier(): void
+    {
+        $owner = User::factory()->trialExpired()->create();
+        $cashier = User::factory()->cashier()->create();
+
+        PaymentReport::create([
+            'user_id'      => $owner->id,
+            'plan'         => 'pro',
+            'bank_origin'  => 'Banesco',
+            'reference'    => 'GRACE1234',
+            'amount'       => 30.00,
+            'payment_date' => now()->toDateString(),
+            'status'       => 'pending',
+        ]);
+
+        // El dueño entra normal y ve el banner azul (periodo de gracia).
+        $this->actingAs($owner)->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('subscriptionExpired', false)
+            ->assertViewHas('inGracePeriod', true);
+
+        // El cajero recupera el acceso al POS mientras se verifica el pago.
+        $this->actingAs($cashier)->get('/pos')
+            ->assertOk()
+            ->assertViewHas('inGracePeriod', true);
+    }
+
+    public function test_grace_period_expires_after_48_hours(): void
+    {
+        $owner = User::factory()->trialExpired()->create();
+        $cashier = User::factory()->cashier()->create();
+
+        $report = PaymentReport::create([
+            'user_id'      => $owner->id,
+            'plan'         => 'pro',
+            'bank_origin'  => 'Banesco',
+            'reference'    => 'OLDGRACE5678',
+            'amount'       => 30.00,
+            'payment_date' => now()->subDays(3)->toDateString(),
+            'status'       => 'pending',
+        ]);
+
+        // Simulamos que el reporte se creó hace 49 horas.
+        $report->forceFill(['created_at' => now()->subHours(49)])->save();
+
+        // El dueño vuelve a modo Starter (banner ámbar).
+        $this->actingAs($owner)->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('subscriptionExpired', true)
+            ->assertViewHas('inGracePeriod', false);
+
+        // El cajero vuelve a quedar bloqueado.
+        $this->actingAs($cashier)->get('/pos')
+            ->assertForbidden();
     }
 }

@@ -101,7 +101,10 @@ class SubscriptionController extends Controller
             'status'       => 'pending',
         ]);
 
-        return redirect()->back()->with('success', 'Pago reportado exitosamente. Se verificará en breve.');
+        return redirect()->back()->with(
+            'success',
+            'Pago reportado exitosamente. Tu cuenta y cajeros tienen un periodo de gracia de 48 horas mientras verificamos la referencia.'
+        );
     }
 
     /**

@@ -18,6 +18,28 @@
         <div class="min-h-screen bg-gray-100">
             @include('layouts.navigation')
 
+            @if(!empty($subscriptionExpired))
+                <div class="bg-amber-50 border-b border-amber-200 text-amber-900">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="font-semibold">Plan en modo Starter:</span>
+                            <span>Tu suscripción o periodo de prueba venció. Tus cajeros no podrán acceder hasta que renueves.</span>
+                        </div>
+                        <a href="{{ route('subscription.renew') }}"
+                           class="inline-flex items-center justify-center px-3 py-1.5 rounded-md bg-amber-600 text-white font-medium hover:bg-amber-700 transition whitespace-nowrap">
+                            Renovar ahora
+                        </a>
+                    </div>
+                </div>
+            @elseif(!empty($inGracePeriod))
+                <div class="bg-blue-50 border-b border-blue-200 text-blue-900">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 text-sm flex items-center gap-2">
+                        <span class="font-semibold">Pago en revisión:</span>
+                        <span>Tu cuenta y cajeros están operando con un periodo de gracia de 48 horas mientras verificamos tu comprobante.</span>
+                    </div>
+                </div>
+            @endif
+
             <!-- Page Heading -->
             @isset($header)
                 <header class="bg-white shadow">

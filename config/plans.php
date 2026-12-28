@@ -32,6 +32,14 @@ return [
 
     'plans' => [
 
+        
+        'starter' => [
+            'name'         => 'Starter (Gratis)',
+            'price'        => 0.00,
+            'max_cashiers' => 0,
+            'period_days'  => null,
+        ],
+
         'emprendedor' => [
             'name'         => 'Emprendedor',
             'price'        => 15.00,
